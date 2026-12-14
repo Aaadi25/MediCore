@@ -1,0 +1,62 @@
+# Local / production-like stack. DB and Redis are on a private network (no host ports).
+name: medicore
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: medicore, POSTGRES_USER: medicore, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-medicore_local_pw}" }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U medicore"], interval: 5s, timeout: 3s, retries: 20 }
+    deploy: { resources: { limits: { memory: 512m } } }
+  redis:
+    image: redis:7-alpine
+    networks: [backend]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://medicore:${POSTGRES_PASSWORD:-medicore_local_pw}@db:5432/medicore
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-please-change-0123456789}
+      NODE_ENV: production
+      COOKIE_INSECURE: "true"
+      CORS_ORIGIN: http://localhost:3000
+      APP_URL: http://localhost:3000
+      REDIS_URL: redis://redis:6379
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      ANALYTICS_URL: http://analytics:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-token}
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+    networks: [backend, frontend]
+    ports: ["4000:4000"]
+    deploy: { resources: { limits: { memory: 512m } } }
+  worker:
+    build: ./api
+    command: ["node", "dist/worker.js"]
+    environment:
+      DATABASE_URL: postgres://medicore:${POSTGRES_PASSWORD:-medicore_local_pw}@db:5432/medicore
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-please-change-0123456789}
+    depends_on: { api: { condition: service_healthy } }
+    networks: [backend]
+    healthcheck: { disable: true }
+    deploy: { resources: { limits: { memory: 256m } } }
+  analytics:
+    build: ./analytics
+    environment:
+      DATABASE_URL: postgresql://medicore:${POSTGRES_PASSWORD:-medicore_local_pw}@db:5432/medicore
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-token}
+      AI_ENABLED: ${AI_ENABLED:-true}
+    depends_on: { db: { condition: service_healthy } }
+    networks: [backend]
+    deploy: { resources: { limits: { memory: 256m } } }
+  web:
+    build: ./web
+    environment: { API_URL: http://api:4000 }
+    depends_on: { api: { condition: service_healthy } }
+    networks: [frontend]
+    ports: ["3000:3000"]
+    deploy: { resources: { limits: { memory: 512m } } }
+volumes: { dbdata: {} }
+networks: { backend: { internal: true }, frontend: {} }

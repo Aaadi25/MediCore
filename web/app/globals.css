@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* MediCore identity: calm teal/emerald on deep navy */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #effcf9; --color-brand-100: #c8f5eb; --color-brand-200: #92ead8; --color-brand-300: #5bd8c1;
+  --color-brand-400: #2fbfa8; --color-brand-500: #14a38f; --color-brand-600: #0d8375; --color-brand-700: #0f685e;
+  --color-brand-800: #11534c; --color-brand-900: #124540;
+  --color-navy-50: #f2f5fb; --color-navy-100: #e1e8f5; --color-navy-200: #c3d0ea; --color-navy-700: #22325a;
+  --color-navy-800: #172443; --color-navy-900: #0f1a33; --color-navy-950: #0a1224;
+  --color-surface: #f6f9fc;
+  --shadow-soft: 0 1px 2px rgb(15 26 51 / 0.04), 0 8px 24px -8px rgb(15 26 51 / 0.12);
+  --radius-card: 1rem;
+}
+html { scroll-behavior: smooth; }
+body { @apply bg-surface text-navy-900 antialiased dark:bg-navy-950 dark:text-navy-50; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-in { animation: fade-up .35s ease-out both; }

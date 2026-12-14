@@ -1,0 +1,5 @@
+{"id":"p1","tenant_id":"t1","title":"Clinic hours","body":"Outpatient clinics run 09:00 to 17:00 IST.   Appointments are 30 minutes.","access_roles":["patient","receptionist"]}
+{"id":"p2","tenant_id":"t1","title":"Lab collection","body":"Confirm patient MRN on the specimen before entering a result.","access_roles":["lab_tech"]}
+{"id":"p1-dup","tenant_id":"t1","title":"Clinic hours","body":"Outpatient clinics run 09:00 to 17:00 IST. Appointments are 30 minutes.","access_roles":["patient","receptionist"]}
+{"id":"bad","tenant_id":"t1","title":"","body":"","access_roles":[]}
+not json

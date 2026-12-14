@@ -1,0 +1,8 @@
+ ✓ test/ai.test.ts (18 tests) 3435ms
+   ✓ assistant grounding and safety > provider outage returns safe 503 and is logged without content 526ms
+   ✓ assistant grounding and safety > SSE stream sends meta, tokens and done 801ms
+ ✓ test/capstone.test.ts (22 tests) 1623ms
+ ✓ test/workflow.test.ts (13 tests) 998ms
+ ✓ test/auth.test.ts (10 tests) 810ms
+ Test Files  4 passed (4)
+      Tests  63 passed (63)

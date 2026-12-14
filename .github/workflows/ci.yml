@@ -1,0 +1,92 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: medicore_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env: { DATABASE_URL: "postgres://postgres:postgres@localhost:5432/medicore_test" }
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json }
+      - run: npm ci
+      - name: Typecheck (static analysis)
+        run: npm run lint
+      - name: Migration check (fresh DB + re-run is a no-op)
+        run: npm run migrate && npm run migrate
+      - name: Tests (unit + API + capstone)
+        run: npm test
+      - name: Dependency scan
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-test-results, path: api/test-results }
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=critical
+  analytics:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: analytics } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: pytest -q --junitxml=pytest-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: analytics-test-results, path: analytics/pytest-results.xml }
+  ai-eval:
+    # Quality gate: deterministic eval suite (mock provider) must meet thresholds or release is blocked
+    runs-on: ubuntu-latest
+    needs: [api]
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: medicore_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env: { DATABASE_URL: "postgres://postgres:postgres@localhost:5432/medicore_test" }
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json }
+      - run: npm ci && npm run migrate && npm run eval
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ai-eval-report, path: api/eval/report.json }
+  docker:
+    runs-on: ubuntu-latest
+    needs: [api, web, analytics, ai-eval]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t medicore-api ./api && docker build -t medicore-web ./web && docker build -t medicore-analytics ./analytics
+  deploy-staging:
+    # Render auto-deploys on push to main; this gate records the approval-controlled release.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [docker]
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers in GitHub Settings > Environments for approval gating
+    steps:
+      - run: |
+          if [ -n "${{ secrets.RENDER_DEPLOY_HOOK_API }}" ]; then curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_API }}" >/dev/null && echo "API deploy triggered"; else echo "No deploy hook secret set; Render auto-deploy handles it"; fi
