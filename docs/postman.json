@@ -1,0 +1,1643 @@
+{
+ "info": {
+  "name": "MediCore API",
+  "description": "Generated from docs/openapi.yaml. 1) Set email/password (demo login from README). 2) Run auth > POST /auth/login (saves token). 3) Set id to a real UUID from a list call. Errors: see openapi components/responses.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{token}}",
+    "type": "string"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "https://medicore-api-h0e5.onrender.com"
+  },
+  {
+   "key": "email",
+   "value": "dr.mehta@medicore.test"
+  },
+  {
+   "key": "password",
+   "value": ""
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "system",
+   "item": [
+    {
+     "name": "GET /health - Liveness",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/health",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "health"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "GET /ready - Readiness (DB ping)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/ready",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "ready"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "GET /metrics - Prometheus-style text metrics (HTTP, AI, tool calls)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/metrics",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "metrics"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "auth",
+   "item": [
+    {
+     "name": "POST /auth/login - Log in (rate-limited)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "auth",
+        "login"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('login ok', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('token', pm.response.json().data.accessToken);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /auth/refresh - Rotate refresh token (cookie mc_rt or body.refreshToken). Re",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/auth/refresh",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "auth",
+        "refresh"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "POST /auth/logout - Revoke refresh token and clear cookies",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/auth/logout",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "auth",
+        "logout"
+       ]
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "GET /auth/me - Current user",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/auth/me",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "auth",
+        "me"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "patients",
+   "item": [
+    {
+     "name": "GET /patients - List patients (staff only; doctor/nurse see only patients th",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /patients - Register patient (receptionist, admin)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Test Patient\",\n  \"dob\": \"1985-02-01\",\n  \"sex\": \"male\",\n  \"phone\": \"+91 90000 00000\",\n  \"email\": \"test@example.test\"\n}"
+      }
+     }
+    },
+    {
+     "name": "GET /patients/{id} - Patient demographics (record-level access check + audit)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /patients/{id}/record - Full clinical record (encounters, diagnoses, prescriptions, ",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients/:id/record",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients",
+        ":id",
+        "record"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /patients/{id}/consents - Consent history and effective consent per scope",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients/:id/consents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients",
+        ":id",
+        "consents"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /patients/{id}/consents - Grant or revoke consent (patient for self, receptionist, adm",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/patients/:id/consents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "patients",
+        ":id",
+        "consents"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"scope\": \"treatment\",\n  \"status\": \"revoked\"\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "scheduling",
+   "item": [
+    {
+     "name": "GET /doctors - List active doctors in tenant",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/doctors",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "doctors"
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /doctors/{id}/availability - Free 30-minute slots on a date, computed in the doctor's tim",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/doctors/:id/availability",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "doctors",
+        ":id",
+        "availability"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ],
+       "query": [
+        {
+         "key": "date",
+         "value": "2026-12-16",
+         "disabled": false
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /appointments - List appointments visible to caller (filters optional)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/appointments",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "appointments"
+       ],
+       "query": [
+        {
+         "key": "from",
+         "value": "",
+         "disabled": true
+        },
+        {
+         "key": "to",
+         "value": "",
+         "disabled": true
+        },
+        {
+         "key": "doctorId",
+         "value": "",
+         "disabled": true
+        },
+        {
+         "key": "status",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /appointments - Book appointment (patient, receptionist, admin). DB EXCLUDE ",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Idempotency-Key",
+        "value": "{{$guid}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/appointments",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "appointments"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"patientId\": \"{{id}}\",\n  \"doctorId\": \"{{id}}\",\n  \"startsAt\": \"2026-12-16T10:00:00+05:30\",\n  \"durationMin\": 30,\n  \"reason\": \"Follow-up\"\n}"
+      }
+     }
+    },
+    {
+     "name": "POST /appointments/waitlist - Join waitlist for a doctor/date",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/appointments/waitlist",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "appointments",
+        "waitlist"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /appointments/{id}/status - Status transition (checked_in, completed, cancelled, no_show",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/appointments/:id/status",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "appointments",
+        ":id",
+        "status"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"cancelled\",\n  \"reason\": \"Patient request\"\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "clinical",
+   "item": [
+    {
+     "name": "POST /encounters - Start encounter from an appointment (treating doctor; one pe",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "GET /encounters/{id} - Get encounter (access-checked)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "PATCH /encounters/{id} - Update notes or finish/cancel (treating doctor, only while i",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /encounters/{id}/diagnoses - Add ICD-10 style diagnosis (treating doctor)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters/:id/diagnoses",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters",
+        ":id",
+        "diagnoses"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"I10\",\n  \"description\": \"Essential hypertension\"\n}"
+      }
+     }
+    },
+    {
+     "name": "POST /encounters/{id}/prescriptions - Prescribe (treating doctor). Dose must start with amount + u",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters/:id/prescriptions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters",
+        ":id",
+        "prescriptions"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"drug\": \"Amlodipine\",\n  \"dose\": \"5 mg\",\n  \"frequency\": \"once daily\",\n  \"durationDays\": 30\n}"
+      }
+     }
+    },
+    {
+     "name": "POST /prescriptions/{id}/status - Prescription transition (doctor, nurse)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/prescriptions/:id/status",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "prescriptions",
+        ":id",
+        "status"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /encounters/{id}/lab-orders - Order lab test (treating doctor)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/encounters/:id/lab-orders",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "encounters",
+        ":id",
+        "lab-orders"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "GET /lab/orders - Lab work queue (lab_tech, admin)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/lab/orders",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "lab",
+        "orders"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /lab/orders/{id}/collect - Mark sample collected (lab_tech)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/lab/orders/:id/collect",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "lab",
+        "orders",
+        ":id",
+        "collect"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /lab/orders/{id}/result - Enter result (lab_tech). Unit must match catalog; patientMrn",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/lab/orders/:id/result",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "lab",
+        "orders",
+        ":id",
+        "result"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"value\": 13.2,\n  \"unit\": \"g/dL\",\n  \"patientMrn\": \"MRN-1\"\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "billing",
+   "item": [
+    {
+     "name": "GET /billing/invoices - List invoices (billing, admin; patient sees own)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/billing/invoices",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "billing",
+        "invoices"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /billing/invoices - Issue invoice (billing)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Idempotency-Key",
+        "value": "{{$guid}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/billing/invoices",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "billing",
+        "invoices"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"patientId\": \"{{id}}\",\n  \"amountCents\": 150000\n}"
+      }
+     }
+    },
+    {
+     "name": "POST /billing/invoices/{id}/pay - Sandbox payment (billing, patient). Idempotency-Key required",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Idempotency-Key",
+        "value": "{{$guid}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/billing/invoices/:id/pay",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "billing",
+        "invoices",
+        ":id",
+        "pay"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "admin",
+   "item": [
+    {
+     "name": "GET /admin/audit - Audit log (admin). Append-only table.",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/audit",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "audit"
+       ],
+       "query": [
+        {
+         "key": "patientId",
+         "value": "",
+         "disabled": true
+        },
+        {
+         "key": "decision",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /admin/stats - Dashboard counts (admin, receptionist)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/stats",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "stats"
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /admin/flags - Feature flags",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/flags",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "flags"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /admin/flags - Kill switch / prompt rollback at runtime (in-memory, single ",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/flags",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "flags"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"ai\": false\n}"
+      }
+     }
+    },
+    {
+     "name": "GET /admin/notifications - Email/SMS sandbox outbox (Mock)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/notifications",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "notifications"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /admin/notifications/{id}/retry - Retry a failed notification",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/admin/notifications/:id/retry",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "admin",
+        "notifications",
+        ":id",
+        "retry"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "fhir",
+   "item": [
+    {
+     "name": "GET /fhir/Patient/{id} - Mock FHIR Patient",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/fhir/Patient/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "fhir",
+        "Patient",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /fhir/Appointment - Mock FHIR Appointment Bundle",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/fhir/Appointment",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "fhir",
+        "Appointment"
+       ],
+       "query": [
+        {
+         "key": "patient",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /fhir/Encounter - Mock FHIR Encounter Bundle",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/fhir/Encounter",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "fhir",
+        "Encounter"
+       ],
+       "query": [
+        {
+         "key": "patient",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /fhir/Observation - Mock FHIR Observation Bundle (lab results)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/fhir/Observation",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "fhir",
+        "Observation"
+       ],
+       "query": [
+        {
+         "key": "patient",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /fhir/Patient - Import FHIR Patient (receptionist, admin); validated",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/fhir/Patient",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "fhir",
+        "Patient"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"resourceType\": \"Patient\",\n  \"identifier\": [\n    {\n      \"system\": \"urn:mock\",\n      \"value\": \"EXT-001\"\n    }\n  ],\n  \"name\": [\n    {\n      \"text\": \"Imported Patient\"\n    }\n  ],\n  \"gender\": \"female\",\n  \"birthDate\": \"1992-03-04\"\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ai",
+   "item": [
+    {
+     "name": "GET /ai/status - AI flags and provider",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/status",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "status"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /ai/ask - Grounded assistant answer with citations (rate-limited)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/ask",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "ask"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"question\": \"What is the cancellation policy?\"\n}"
+      }
+     }
+    },
+    {
+     "name": "POST /ai/stream - Same as /ai/ask but Server-Sent Events (events meta, token, ",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/stream",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "stream"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /ai/feedback - Thumbs up/down (+ optional correction) for one AI answer",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/feedback",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "feedback"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /ai/reindex - Re-ingest policies + rebuild patient encounter documents (ad",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/reindex",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "reindex"
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /ai/usage - 7-day AI usage: latency p95, tokens, est. cost, feedback, bu",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/ai/usage",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "ai",
+        "usage"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "agent",
+   "item": [
+    {
+     "name": "GET /agent/tools - Allow-listed tool definitions with JSON schemas (see docs/AI",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/tools",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "tools"
+       ]
+      }
+     }
+    },
+    {
+     "name": "GET /agent/runs - My recent agent runs",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/runs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "runs"
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /agent/runs - Start \"book a follow-up\" agent run (receptionist, doctor, ad",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Idempotency-Key",
+        "value": "{{$guid}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/runs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "runs"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"patientId\": \"{{id}}\",\n  \"doctorId\": \"{{id}}\",\n  \"withinDays\": 7,\n  \"request\": \"morning please\"\n}"
+      }
+     }
+    },
+    {
+     "name": "GET /agent/runs/{id} - Run state + trace (owner only)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/runs/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "runs",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /agent/runs/{id}/resume - Resume from last checkpoint",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/runs/:id/resume",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "runs",
+        ":id",
+        "resume"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "POST /agent/runs/{id}/decision - Human approval gate. approve=true books (write tool), false ",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/agent/runs/:id/decision",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "agent",
+        "runs",
+        ":id",
+        "decision"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": "{{id}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "POST /mcp - MCP-compatible JSON-RPC 2.0 (initialize, tools/list, tools/c",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/mcp",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "mcp"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"find_slots\",\n    \"arguments\": {\n      \"doctorId\": \"{{id}}\",\n      \"date\": \"2026-12-16\"\n    }\n  }\n}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "analytics",
+   "item": [
+    {
+     "name": "GET /analytics/{report} - Proxy to FastAPI analytics (admin, receptionist, doctor). Ag",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/api/v1/analytics/:report",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "analytics",
+        ":report"
+       ],
+       "variable": [
+        {
+         "key": "report",
+         "value": "utilization"
+        }
+       ],
+       "query": [
+        {
+         "key": "days",
+         "value": "",
+         "disabled": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
